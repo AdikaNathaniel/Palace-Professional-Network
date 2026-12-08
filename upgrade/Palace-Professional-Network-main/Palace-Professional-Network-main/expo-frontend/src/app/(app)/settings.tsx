@@ -13,6 +13,7 @@ import { Icon, type IconName } from '@/components/ui/icon';
 import { checkForUpdate, updateCheck } from '@/lib/app-update';
 import { currentVersion, type UpdateCheckResult } from '@/lib/app-version';
 import { useThemePreference, type ThemePreference } from '@/stores/theme';
+import { useSystemBarInset } from '@/components/forms/use-system-bar-inset';
 
 const themes: { value: ThemePreference; label: string; icon: IconName }[] = [
   { value: 'system', label: 'Match Device', icon: { ios: 'circle.lefthalf.filled', android: 'contrast' } },
@@ -31,6 +32,7 @@ const updateMessages: Record<UpdateCheckResult, string> = {
 export default function SettingsScreen() {
   const colors = useFormColors();
   const { theme } = useUniwind();
+  const bottomInset = useSystemBarInset();
   const preference = useThemePreference((s) => s.preference);
   const setPreference = useThemePreference((s) => s.setPreference);
   const [checking, setChecking] = useState(false);
@@ -51,7 +53,7 @@ export default function SettingsScreen() {
   };
 
   return (
-    <View className="flex-1 bg-background">
+    <View className="flex-1 bg-background" style={{ paddingBottom: bottomInset }}>
       <Host style={{ flex: 1 }} colorScheme={theme === 'dark' ? 'dark' : 'light'}>
         <FieldGroup modifiers={formModifiers(colors.accent)}>
           <FieldGroup.Section title="Security" modifiers={sectionModifiers(colors.surface)}>

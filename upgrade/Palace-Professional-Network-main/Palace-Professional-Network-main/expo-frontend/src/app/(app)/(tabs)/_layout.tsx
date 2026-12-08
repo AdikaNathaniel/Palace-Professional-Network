@@ -39,6 +39,14 @@ export default function TabsLayout() {
         ) : null}
       </NativeTabs.Trigger>
 
+      <NativeTabs.Trigger name="careers">
+        <NativeTabs.Trigger.Icon
+          sf={{ default: 'briefcase', selected: 'briefcase.fill' }}
+          md="work"
+        />
+        <NativeTabs.Trigger.Label>Careers</NativeTabs.Trigger.Label>
+      </NativeTabs.Trigger>
+
       <NativeTabs.Trigger name="about">
         <NativeTabs.Trigger.Icon
           sf={{ default: 'info.circle', selected: 'info.circle.fill' }}

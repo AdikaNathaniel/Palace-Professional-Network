@@ -1,4 +1,4 @@
-import { IsOptional, IsString, Matches } from 'class-validator';
+import { IsNotEmpty, IsOptional, IsString, Matches, MaxLength } from 'class-validator';
 
 export class RegisterDto {
   @IsString()
@@ -9,7 +9,33 @@ export class RegisterDto {
   @Matches(/^[0-9]{4}$/, { message: 'PIN must be exactly 4 digits' })
   pin: string;
 
+  @IsString()
+  @IsNotEmpty({ message: 'Enter your full name' })
+  @MaxLength(100)
+  fullName: string;
+
+  @IsString()
+  @IsNotEmpty({ message: 'Enter the zone you belong to' })
+  @MaxLength(100)
+  zone: string;
+
+  @IsString()
+  @IsNotEmpty({ message: 'Enter the department you belong to' })
+  @MaxLength(100)
+  department: string;
+}
+
+/// The uploaded proof of discipleship classes, added by the gateway after it
+/// stores the file (never sent by the app directly).
+export interface DiscipleshipProof {
+  url: string;
+  name: string;
+  mimeType: string;
+}
+
+export class ReviewRegistrationDto {
   @IsOptional()
   @IsString()
-  fullName?: string;
+  @MaxLength(300)
+  reason?: string;
 }

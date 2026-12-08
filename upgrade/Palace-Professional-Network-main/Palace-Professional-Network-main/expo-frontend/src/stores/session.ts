@@ -19,6 +19,8 @@ type SessionState = {
   signIn: (session: UserSession, options?: { justRegistered?: boolean }) => Promise<void>;
   signOut: () => Promise<void>;
   clearJustRegistered: () => void;
+  /** Merges account details fetched after sign-in (role, PIN-change requirement). */
+  updateAccount: (changes: Pick<Partial<UserSession>, 'role' | 'mustChangePin'>) => Promise<void>;
 };
 
 export const useSession = create<SessionState>()((set, get) => ({
@@ -53,9 +55,29 @@ export const useSession = create<SessionState>()((set, get) => ({
   },
 
   clearJustRegistered: () => set({ justRegistered: false }),
+
+  updateAccount: async (changes) => {
+    const current = get().session;
+    if (!current) return;
+    const unchanged = (Object.keys(changes) as (keyof typeof changes)[]).every(
+      (key) => (current[key] ?? null) === (changes[key] ?? null),
+    );
+    if (unchanged) return;
+    const session = { ...current, ...changes };
+    set({ session });
+    await SecureStore.setItemAsync(STORAGE_KEY, JSON.stringify(session));
+  },
 }));
 
 configureApiAuth({
   getToken: () => useSession.getState().session?.token ?? null,
   onUnauthorized: () => void useSession.getState().signOut(),
 });
+
+/**
+ * Members' phone numbers are private: only the membership admin sees them
+ * (and anyone sees their own). Chats still use numbers behind the scenes.
+ */
+export function useCanSeePhoneNumbers() {
+  return useSession((s) => s.session?.role === 'admin');
+}

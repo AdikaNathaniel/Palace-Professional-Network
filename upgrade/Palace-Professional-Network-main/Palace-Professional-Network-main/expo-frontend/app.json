@@ -2,7 +2,7 @@
   "expo": {
     "name": "Palace Professional Network",
     "slug": "palace-professional-network",
-    "version": "1.0.25",
+    "version": "1.0.26",
     "orientation": "portrait",
     "icon": "./assets/images/app_icon.png",
     "scheme": "ppn",
@@ -20,7 +20,7 @@
       "predictiveBackGestureEnabled": false,
       "package": "com.ipc.palace.palace_professional_network",
       "googleServicesFile": "./google-services.json",
-      "versionCode": 32,
+      "versionCode": 34,
       "permissions": [
         "android.permission.POST_NOTIFICATIONS"
       ],

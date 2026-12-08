@@ -55,7 +55,7 @@ export class PushService implements OnModuleInit {
 
     const skip = new Set([message.senderPhone, ...excludePhones]);
     let recipients: string[] = [];
-    let title = message.senderName ?? message.senderPhone;
+    let title = message.senderName || 'A member';
     let body = message.text;
 
     if (message.roomId.startsWith('dm::')) {
@@ -64,7 +64,7 @@ export class PushService implements OnModuleInit {
       const category = message.roomId.slice('cat::'.length);
       recipients = await this.biodataModel.distinct('phoneNumber', { professionCategory: category });
       title = category.split('(')[0].trim();
-      body = `${message.senderName ?? message.senderPhone}: ${message.text}`;
+      body = `${message.senderName || 'A member'}: ${message.text}`;
     }
     recipients = recipients.filter((p) => !skip.has(p));
     if (!recipients.length) return;
@@ -76,7 +76,7 @@ export class PushService implements OnModuleInit {
     if (!tokens.length) return;
 
     const chatTitle = message.roomId.startsWith('dm::')
-      ? (message.senderName ?? message.senderPhone)
+      ? (message.senderName || 'A member')
       : title;
     const stale: string[] = [];
     for (let i = 0; i < tokens.length; i += MAX_TOKENS_PER_SEND) {

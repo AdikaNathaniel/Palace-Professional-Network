@@ -229,7 +229,7 @@ export function ReactionsSheet({
               supportingText={mine ? 'Tap to remove' : undefined}
               leading={<RNText className="text-[26px]">{r.emoji}</RNText>}>
               <Text textStyle={{ fontSize: 17, color: colors.foreground }}>
-                {mine ? 'You' : r.name || r.phone}
+                {mine ? 'You' : r.name || 'Member'}
               </Text>
             </ListItem>
           );

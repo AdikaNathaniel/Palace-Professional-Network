@@ -7,7 +7,7 @@ import * as ImagePicker from 'expo-image-picker';
 import { router } from 'expo-router';
 import { Stack } from 'expo-router/stack';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { ActivityIndicator, Alert, Text, View } from 'react-native';
+import { ActivityIndicator, Alert, Pressable, Text, View } from 'react-native';
 import { KeyboardController, KeyboardStickyView } from 'react-native-keyboard-controller';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import EmojiPicker from 'rn-emoji-keyboard';
@@ -94,7 +94,12 @@ export function ChatScreen({
   }, [directory]);
   const dmPreview = dmRooms?.find((r) => r.roomId === roomId);
   const title = otherPhone
-    ? titleParam || dmPreview?.otherName || presence?.fullName || members.get(otherPhone)?.name || otherPhone
+    ? titleParam ||
+      (dmPreview?.otherName !== otherPhone ? dmPreview?.otherName : undefined) ||
+      presence?.fullName ||
+      members.get(otherPhone)?.name ||
+      // Never the number itself: members' numbers are private.
+      'Member'
     : professionShortLabel(category ?? titleParam ?? 'Group');
   const peerImage = otherPhone
     ? presence?.imageUrl || dmPreview?.otherImageUrl || members.get(otherPhone)?.imageUrl || imageParam
@@ -381,6 +386,13 @@ export function ChatScreen({
     if (uri) router.push({ pathname: '/chat/photo', params: { uri } });
   };
 
+  const openMembers = category
+    ? () => {
+        void KeyboardController.dismiss();
+        router.push({ pathname: '/chat/members', params: { category } });
+      }
+    : undefined;
+
   return (
     <View className="flex-1 bg-background">
       <Stack.Screen
@@ -394,9 +406,22 @@ export function ChatScreen({
               otherPhone={otherPhone}
               memberCount={memberCount}
               onPressAvatar={peerImage ? openPeerPhoto : undefined}
+              onPress={openMembers}
             />
           ),
           headerTitleAlign: 'left',
+          headerRight: openMembers
+            ? () => (
+                <Pressable
+                  accessibilityRole="button"
+                  accessibilityLabel="Group members"
+                  onPress={openMembers}
+                  hitSlop={6}
+                  className="size-10 items-center justify-center rounded-full active:opacity-60">
+                  <Icon name={{ ios: 'person.2', android: 'group' }} size={24} color={foreground} />
+                </Pressable>
+              )
+            : undefined,
         }}
       />
 

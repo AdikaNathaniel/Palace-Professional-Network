@@ -9,6 +9,7 @@ import { useCSSVariable } from 'uniwind';
 import { Avatar } from '@/components/avatar';
 import { Icon } from '@/components/ui/icon';
 import { listTimestamp } from '@/lib/chat/format';
+import { useCanSeePhoneNumbers } from '@/stores/session';
 
 export type ChatListItem =
   | { kind: 'group'; roomId: string; title: string; subtitle: string }
@@ -92,6 +93,7 @@ export const ChatListRow = memo(function ChatListRow({
   item: ChatListItem;
   unread: number;
 }) {
+  const canSeePhone = useCanSeePhoneNumbers();
   if (item.kind === 'join-group') {
     return (
       <Link href="/biodata-form" asChild>
@@ -116,6 +118,17 @@ export const ChatListRow = memo(function ChatListRow({
   const label = `${item.title}${unread ? `, ${unread} unread` : ''}. ${item.subtitle}`;
 
   if (item.kind === 'group') {
+    return (
+      <Link href={href} asChild>
+        <Pressable className="active:bg-surface" accessibilityLabel={label}>
+          <RowBody item={item} unread={unread} />
+        </Pressable>
+      </Link>
+    );
+  }
+
+  // Members' numbers are private; only the membership admin gets Call / Copy.
+  if (!canSeePhone) {
     return (
       <Link href={href} asChild>
         <Pressable className="active:bg-surface" accessibilityLabel={label}>

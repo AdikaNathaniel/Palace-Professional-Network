@@ -40,7 +40,8 @@ export default function ChatsScreen() {
     items.push({
       kind: 'dm',
       roomId: room.roomId,
-      title: room.otherName || room.otherPhone,
+      // Never fall back to the number: members' numbers are private.
+      title: room.otherName && room.otherName !== room.otherPhone ? room.otherName : 'Member',
       subtitle: room.lastMessage,
       phone: room.otherPhone,
       imageUrl: room.otherImageUrl,

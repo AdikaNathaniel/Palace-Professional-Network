@@ -7,6 +7,29 @@ export type UserSession = {
   phoneNumber: string;
   fullName?: string | null;
   token: string;
+  /** `admin` reviews membership registrations. */
+  role?: 'admin' | null;
+  /** Signed in with a default PIN: must choose a new one first. */
+  mustChangePin?: boolean;
+};
+
+/** GET /auth/me: the account details that can change after sign-in. */
+export type AccountInfo = Omit<UserSession, 'token'>;
+
+export type MembershipStatus = 'pending' | 'approved' | 'rejected';
+
+/** A registration as the membership admin sees it. */
+export type Registration = {
+  _id: string;
+  phoneNumber: string;
+  fullName?: string;
+  zone?: string;
+  department?: string;
+  discipleshipProof?: { url: string; name: string; mimeType: string };
+  status: MembershipStatus;
+  createdAt?: string;
+  reviewedAt?: string;
+  rejectionReason?: string;
 };
 
 export type Biodata = {
@@ -131,4 +154,53 @@ export type Sticker = {
   url: string;
   width: number;
   height: number;
+};
+
+/** Who posted a job or is open to work. The number is only used to open a chat. */
+export type CareerMember = {
+  phoneNumber: string;
+  fullName: string;
+  imageUrl?: string | null;
+  professionCategory?: string;
+  placeOfWork?: string;
+};
+
+export const JOB_TYPES = ['Full-time', 'Part-time', 'Contract', 'Internship', 'Volunteer'] as const;
+export type JobType = (typeof JOB_TYPES)[number];
+
+export type JobPost = {
+  _id: string;
+  title: string;
+  organisation: string;
+  location: string;
+  jobType: JobType;
+  description: string;
+  howToApply?: string;
+  createdAt: string;
+  expiresAt: string;
+  poster: CareerMember;
+  isMine: boolean;
+};
+
+export type JobInput = Pick<JobPost, 'title' | 'organisation' | 'location' | 'jobType' | 'description'> & {
+  howToApply?: string;
+};
+
+/** A member who is open to work. */
+export type Seeker = {
+  _id: string;
+  headline?: string;
+  expertise?: string;
+  experience?: string;
+  updatedAt?: string;
+  member: CareerMember;
+  isMe: boolean;
+};
+
+/** Your own open-to-work details. */
+export type SeekerProfile = {
+  lookingForRole: boolean;
+  headline: string;
+  expertise: string;
+  experience: string;
 };

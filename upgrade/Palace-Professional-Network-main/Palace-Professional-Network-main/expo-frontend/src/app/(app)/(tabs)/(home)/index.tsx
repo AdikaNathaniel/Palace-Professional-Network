@@ -20,11 +20,18 @@ import { useCSSVariable } from 'uniwind';
 
 import { CategoryGrid, categoryColumns } from '@/components/home/category-grid';
 import { HeroBackdrop, HeroTitle } from '@/components/home/home-hero';
-import { CompleteProfileCard, Greeting, SectionHeading } from '@/components/home/home-sections';
+import { useRegistrations } from '@/components/admin/membership-requests';
+import { CompleteProfileCard, Greeting, MembershipRequestsCard, SectionHeading } from '@/components/home/home-sections';
 import { useBiodataOptions, useDirectory, useMyBiodata } from '@/hooks/queries';
 import { professionLine } from '@/lib/biodata';
 import { countByCategory } from '@/lib/directory';
 import { useSession } from '@/stores/session';
+
+/** Only rendered for the admin, so nobody else asks the server for the queue. */
+function AdminCard() {
+  const pending = useRegistrations('pending');
+  return <MembershipRequestsCard pending={pending.data?.length} />;
+}
 
 function AccountButton() {
   const accent = useCSSVariable('--color-accent') as string;
@@ -70,6 +77,7 @@ export default function HomeScreen() {
   const { width, fontScale } = useWindowDimensions();
   const isFocused = useIsFocused();
   const sessionName = useSession((s) => s.session?.fullName);
+  const isAdmin = useSession((s) => s.session?.role === 'admin');
   const options = useBiodataOptions();
   const directory = useDirectory();
   const mine = useMyBiodata();
@@ -143,6 +151,7 @@ export default function HomeScreen() {
             style={{ borderCurve: 'continuous' }}>
             <View className="gap-7" style={{ width: contentWidth }}>
               <Greeting name={name} detail={mine.data ? professionLine(mine.data) : null} />
+              {isAdmin ? <AdminCard /> : null}
               {needsProfile ? <CompleteProfileCard /> : null}
               <View className="gap-3">
                 <SectionHeading title="Browse by Profession" subtitle="Tap a profession to see everyone in it" />

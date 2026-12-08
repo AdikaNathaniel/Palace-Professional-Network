@@ -7,11 +7,15 @@ import { Alert, Pressable, type AccessibilityActionEvent } from 'react-native';
 import type { Biodata } from '@/lib/api/types';
 import { openDirectMessage } from '@/lib/chat/navigation';
 import { copyDetail, openContactUrl } from '@/lib/contact';
+import { useCanSeePhoneNumbers } from '@/stores/session';
 
 type MemberAction = { name: string; title: string; icon: SFSymbol; onPress: () => void };
 
-/** Message and Call for other members; Copy Phone Number for anyone. */
-function memberActions(member: Biodata, isMe: boolean): MemberAction[] {
+/**
+ * Message for other members. Call and Copy Phone Number only where the number
+ * may be seen: your own entry, or anyone's for the membership admin.
+ */
+function memberActions(member: Biodata, isMe: boolean, canSeePhone: boolean): MemberAction[] {
   const copy: MemberAction = {
     name: 'copy',
     title: 'Copy Phone Number',
@@ -19,14 +23,16 @@ function memberActions(member: Biodata, isMe: boolean): MemberAction[] {
     onPress: () => void copyDetail(member.phoneNumber, 'Phone number'),
   };
   if (isMe) return [copy];
+  const message: MemberAction = {
+    name: 'message',
+    title: 'Message',
+    icon: 'message',
+    onPress: () =>
+      openDirectMessage(member.phoneNumber, { title: member.fullName, imageUrl: member.imageUrl }),
+  };
+  if (!canSeePhone) return [message];
   return [
-    {
-      name: 'message',
-      title: 'Message',
-      icon: 'message',
-      onPress: () =>
-        openDirectMessage(member.phoneNumber, { title: member.fullName, imageUrl: member.imageUrl }),
-    },
+    message,
     { name: 'call', title: 'Call', icon: 'phone', onPress: () => void openContactUrl(`tel:${member.phoneNumber}`) },
     copy,
   ];
@@ -51,7 +57,8 @@ export function MemberLink({
   children: ReactNode;
 }) {
   const href = { pathname: '/member/[id]' as const, params: { id: member._id! } };
-  const actions = memberActions(member, isMe);
+  const canSeePhone = useCanSeePhoneNumbers();
+  const actions = memberActions(member, isMe, canSeePhone);
   const a11y = {
     accessibilityRole: 'button' as const,
     accessibilityLabel,

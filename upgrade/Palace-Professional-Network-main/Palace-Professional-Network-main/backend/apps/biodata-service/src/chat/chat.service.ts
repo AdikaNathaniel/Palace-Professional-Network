@@ -303,7 +303,7 @@ export class ChatService {
         return {
           roomId,
           otherPhone,
-          otherName: otherPerson?.fullName ?? otherPhone,
+          otherName: otherPerson?.fullName || 'Member',
           otherImageUrl: otherPerson?.imageUrl ?? null,
           lastMessage: lastMessageDoc?.text ?? '',
           lastMessageAt: lastMessageDoc?.createdAt ?? null,

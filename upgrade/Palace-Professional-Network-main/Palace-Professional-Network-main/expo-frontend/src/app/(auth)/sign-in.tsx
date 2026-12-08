@@ -1,5 +1,5 @@
 import { zodResolver } from '@hookform/resolvers/zod';
-import { Link } from 'expo-router';
+import { Link, router } from 'expo-router';
 import { useRef, useState } from 'react';
 import { Controller, useForm } from 'react-hook-form';
 import { Text, View } from 'react-native';
@@ -8,6 +8,7 @@ import { AuthShell } from '@/components/auth-shell';
 import { Button } from '@/components/ui/button';
 import { PinInput, type PinInputHandle } from '@/components/ui/pin-input';
 import { TextField } from '@/components/ui/text-field';
+import { ApiError } from '@/lib/api/client';
 import { authApi } from '@/lib/api/endpoints';
 import { phoneNumber, signInSchema, type SignInValues } from '@/lib/validation';
 import { useSession } from '@/stores/session';
@@ -37,6 +38,15 @@ export default function SignInScreen() {
           // The root layout's guard swaps to the app once the session is set.
           await signIn(await authApi.login(values));
         } catch (e) {
+          // No account for this number: take them to sign up, number filled in.
+          if (e instanceof ApiError && e.status === 404) {
+            setValue('pin', '');
+            router.push({
+              pathname: '/register',
+              params: { phoneNumber: values.phoneNumber, notRegistered: '1' },
+            });
+            return;
+          }
           setError((e as Error).message);
           // Start the PIN again rather than make them delete four dots.
           setValue('pin', '');

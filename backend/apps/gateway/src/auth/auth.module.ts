@@ -4,6 +4,8 @@ import { JwtModule } from '@nestjs/jwt';
 import { BackendClientModule } from '../clients/backend-client.module';
 import { JwtAuthGuard } from './jwt-auth.guard';
 import { AuthController } from './auth.controller';
+import { AdminController } from './admin.controller';
+import { ChatMediaService } from '../chat/chat-media.service';
 
 @Module({
   imports: [
@@ -16,7 +18,8 @@ import { AuthController } from './auth.controller';
       }),
     }),
   ],
-  controllers: [AuthController],
-  providers: [JwtAuthGuard],
+  controllers: [AuthController, AdminController],
+  // ChatMediaService stores the proof of discipleship uploaded at registration.
+  providers: [JwtAuthGuard, ChatMediaService],
 })
 export class AuthModule {}

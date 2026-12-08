@@ -30,4 +30,9 @@ export const queryKeys = {
   dmRooms: ['chat', 'dm-rooms'] as const,
   unread: ['chat', 'unread'] as const,
   presence: (phone: string) => ['chat', 'presence', phone] as const,
+  account: ['auth', 'me'] as const,
+  registrations: (status: string) => ['admin', 'registrations', status] as const,
+  jobs: ['careers', 'jobs'] as const,
+  seekers: ['careers', 'seekers'] as const,
+  mySeeker: ['careers', 'seekers', 'me'] as const,
 };

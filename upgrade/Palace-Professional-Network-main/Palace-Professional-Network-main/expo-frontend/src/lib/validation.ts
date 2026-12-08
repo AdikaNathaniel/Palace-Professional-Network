@@ -15,7 +15,9 @@ export const signInSchema = z.object({
 export const registerSchema = z
   .object({
     phoneNumber,
-    fullName: z.string().trim().optional(),
+    fullName: z.string().trim().min(1, 'Enter your full name'),
+    zone: z.string().trim().min(1, 'Enter the zone you belong to'),
+    department: z.string().trim().min(1, 'Enter the department you belong to'),
     pin,
     confirmPin: z.string().min(1, 'Please confirm your PIN'),
   })

@@ -22,6 +22,41 @@ export class AuthUser {
   /// Firebase Cloud Messaging tokens, one per signed-in device.
   @Prop({ type: [String], default: [] })
   fcmTokens: string[];
+
+  /// Membership review. No default on purpose: accounts from before the
+  /// review step have no status and count as approved.
+  @Prop({ enum: ['pending', 'approved', 'rejected'] })
+  status?: 'pending' | 'approved' | 'rejected';
+
+  /// `admin` reviews registrations (see MEMBERSHIP_ADMIN).
+  @Prop()
+  role?: 'admin';
+
+  /// Set for an account handed a default PIN; cleared once they change it.
+  @Prop()
+  mustChangePin?: boolean;
+
+  // Details from the Register page, for the membership review.
+  @Prop({ trim: true })
+  zone?: string;
+
+  @Prop({ trim: true })
+  department?: string;
+
+  @Prop({ type: Object })
+  discipleshipProof?: { url: string; name: string; mimeType: string };
+
+  @Prop()
+  reviewedAt?: Date;
+
+  @Prop()
+  reviewedBy?: string;
+
+  @Prop({ trim: true })
+  rejectionReason?: string;
+
+  /// Added by `timestamps: true`.
+  createdAt?: Date;
 }
 
 export const AuthUserSchema = SchemaFactory.createForClass(AuthUser);

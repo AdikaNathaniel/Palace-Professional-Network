@@ -9,10 +9,12 @@ import { a11y, formModifiers, headlineFont, sectionModifiers } from '@/component
 import { useFormColors } from '@/components/forms/form-rows';
 import { useMyBiodata } from '@/hooks/queries';
 import { useSession } from '@/stores/session';
+import { useSystemBarInset } from '@/components/forms/use-system-bar-inset';
 
 export default function AccountScreen() {
   const colors = useFormColors();
   const { theme } = useUniwind();
+  const bottomInset = useSystemBarInset();
   const session = useSession((s) => s.session);
   const signOut = useSession((s) => s.signOut);
   const { data: mine } = useMyBiodata();
@@ -34,7 +36,7 @@ export default function AccountScreen() {
     ]);
 
   return (
-    <View className="flex-1 bg-background">
+    <View className="flex-1 bg-background" style={{ paddingBottom: bottomInset }}>
       <Host style={{ flex: 1 }} colorScheme={theme === 'dark' ? 'dark' : 'light'}>
         <FieldGroup modifiers={formModifiers(colors.accent)}>
           <FieldGroup.Section modifiers={sectionModifiers(colors.surface)}>

@@ -71,6 +71,23 @@ export const AUTH_TCP_PATTERNS = {
   REGISTER: 'auth.register',
   LOGIN: 'auth.login',
   CHANGE_PIN: 'auth.changePin',
+  ME: 'auth.me',
+  LIST_REGISTRATIONS: 'auth.listRegistrations',
+  REVIEW_REGISTRATION: 'auth.reviewRegistration',
+} as const;
+
+/// New members wait as `pending` until the membership admin accepts or
+/// declines them. Accounts from before the review step have no status and
+/// count as approved.
+export const MEMBERSHIP_STATUSES = ['pending', 'approved', 'rejected'] as const;
+export type MembershipStatus = (typeof MEMBERSHIP_STATUSES)[number];
+
+/// The membership admin who reviews registrations (Ofoli Anang). The account
+/// is created - or promoted - with DEFAULT_PIN when the service starts, and
+/// must change that PIN on first sign-in.
+export const MEMBERSHIP_ADMIN = {
+  phoneNumber: '0242329515',
+  fullName: 'Ofoli Anang',
 } as const;
 
 export const DEFAULT_PIN = '1111';

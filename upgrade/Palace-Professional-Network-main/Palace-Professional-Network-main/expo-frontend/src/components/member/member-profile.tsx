@@ -16,16 +16,21 @@ import { professionLine, tradeOf } from '@/lib/biodata';
 import { openDirectMessage } from '@/lib/chat/navigation';
 import { resolveMediaUrl } from '@/lib/config';
 import { copyDetail as copy, openContactUrl as openUrl } from '@/lib/contact';
+import { useSystemBarInset } from '@/components/forms/use-system-bar-inset';
+import { useCanSeePhoneNumbers } from '@/stores/session';
 
 /** A member's page from the directory, or the signed-in member's own. */
 export function MemberProfile({ member, isMe }: { member: Biodata; isMe: boolean }) {
   const colors = useFormColors();
   const { theme } = useUniwind();
+  const bottomInset = useSystemBarInset();
   // The name joins the navigation bar once the header scrolls away.
   const [headerVisible, setHeaderVisible] = useState(true);
 
   const trade = tradeOf(member);
   const email = member.email?.trim() || null;
+  // Numbers are private: shown only to the membership admin and on your own page.
+  const canSeePhone = useCanSeePhoneNumbers() || isMe;
   const phoneActions: RowAction[] = [
     ...(isMe ? [] : [{ label: 'Call', icon: { ios: 'phone', android: 'call' }, onPress: () => void openUrl(`tel:${member.phoneNumber}`) } as RowAction]),
     { label: 'Copy Number', icon: { ios: 'doc.on.doc', android: 'content_copy' }, onPress: () => void copy(member.phoneNumber, 'Phone number') },
@@ -45,12 +50,12 @@ export function MemberProfile({ member, isMe }: { member: Biodata; isMe: boolean
   return (
     <>
       <Stack.Screen.Title>{hostedHeader && !headerVisible ? member.fullName : ''}</Stack.Screen.Title>
-      <View className="flex-1 bg-background">
+      <View className="flex-1 bg-background" style={{ paddingBottom: bottomInset }}>
         {hostedHeader ? null : (
           <View className="px-4 pt-2">
             <ProfileIdentity member={member} />
             <View className="mt-4">
-              <ProfileActions member={member} isMe={isMe} email={email} colors={colors} />
+              <ProfileActions member={member} isMe={isMe} email={email} canCall={canSeePhone} colors={colors} />
             </View>
           </View>
         )}
@@ -72,7 +77,7 @@ export function MemberProfile({ member, isMe }: { member: Biodata; isMe: boolean
               {hostedHeader ? (
                 <FieldGroup.SectionHeader>
                   <RNHostView matchContents={{ vertical: true }}>
-                    <ProfileActions member={member} isMe={isMe} email={email} colors={colors} />
+                    <ProfileActions member={member} isMe={isMe} email={email} canCall={canSeePhone} colors={colors} />
                   </RNHostView>
                 </FieldGroup.SectionHeader>
               ) : null}
@@ -83,12 +88,16 @@ export function MemberProfile({ member, isMe }: { member: Biodata; isMe: boolean
               ) : null}
             </FieldGroup.Section>
 
+            {canSeePhone || email ? (
             <FieldGroup.Section title="Contact" modifiers={sectionModifiers(colors.surface)}>
-              <DetailRow colors={colors} icon={{ ios: 'phone', android: 'call' }} label="Phone" value={member.phoneNumber} actions={phoneActions} />
+              {canSeePhone ? (
+                <DetailRow colors={colors} icon={{ ios: 'phone', android: 'call' }} label="Phone" value={member.phoneNumber} actions={phoneActions} />
+              ) : null}
               {email ? (
                 <DetailRow colors={colors} icon={{ ios: 'envelope', android: 'mail' }} label="Email" value={email} actions={emailActions} />
               ) : null}
             </FieldGroup.Section>
+            ) : null}
 
             <FieldGroup.Section title="About" modifiers={sectionModifiers(colors.surface)}>
               <DetailRow colors={colors} icon={{ ios: 'person', android: 'person' }} label="Age" value={member.ageRange} />
@@ -135,11 +144,14 @@ function ProfileActions({
   member,
   isMe,
   email,
+  canCall,
   colors,
 }: {
   member: Biodata;
   isMe: boolean;
   email: string | null;
+  /** Calling shows their number in the dialer, so only for the admin. */
+  canCall: boolean;
   colors: FormColors;
 }) {
   const message = () =>
@@ -158,12 +170,14 @@ function ProfileActions({
         ) : (
           <>
             <ActionTile label="Message" icon={{ ios: 'message.fill', android: 'chat' }} color={colors.accent} onPress={message} />
-            <ActionTile
-              label="Call"
-              icon={{ ios: 'phone.fill', android: 'call' }}
-              color={colors.accent}
-              onPress={() => void openUrl(`tel:${member.phoneNumber}`)}
-            />
+            {canCall ? (
+              <ActionTile
+                label="Call"
+                icon={{ ios: 'phone.fill', android: 'call' }}
+                color={colors.accent}
+                onPress={() => void openUrl(`tel:${member.phoneNumber}`)}
+              />
+            ) : null}
             {email ? (
               <ActionTile
                 label="Email"

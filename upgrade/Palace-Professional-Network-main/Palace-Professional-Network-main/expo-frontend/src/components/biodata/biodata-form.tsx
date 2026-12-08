@@ -22,6 +22,7 @@ import { openOptionPicker } from '@/lib/option-picker';
 import { choosePhotoAction, pickProfilePhoto } from '@/lib/profile-photo';
 import { queryClient, queryKeys } from '@/lib/query-client';
 import { biodataSchema, type BiodataValues } from '@/lib/validation';
+import { useSystemBarInset } from '@/components/forms/use-system-bar-inset';
 
 type FieldName = keyof BiodataValues;
 
@@ -64,6 +65,7 @@ export function BiodataForm({
 }) {
   const colors = useFormColors();
   const { theme } = useUniwind();
+  const bottomInset = useSystemBarInset();
   const navigation = useNavigation();
   const [defaults] = useState(() => defaultsFrom(existing));
   // The text lives in native state owned here, so a field keeps what was
@@ -187,7 +189,7 @@ export function BiodataForm({
         save={{ onPress: submit, enabled: canSave, changed, saving: save.isPending }}
       />
 
-      <View className="flex-1 bg-background">
+      <View className="flex-1 bg-background" style={{ paddingBottom: bottomInset }}>
         <Host style={{ flex: 1 }} colorScheme={theme === 'dark' ? 'dark' : 'light'}>
           <FieldGroup modifiers={formModifiers(colors.accent)} disabled={save.isPending}>
             <FieldGroup.Section modifiers={sectionModifiers(colors.surface)}>
@@ -311,12 +313,11 @@ export function BiodataForm({
                 onChangeText={(text) => set('placeOfWork', text)}
                 onBlur={() => touch('placeOfWork')}
               />
-              <SectionNote colors={colors} error={!!workError || (changed && missing.length > 0)}>
-                {workError ??
-                  (changed && missing.length
-                    ? `To save, complete or fix: ${missing.join(', ')}.`
-                    : 'Members find you in the Directory by your profession.')}
-              </SectionNote>
+              {workError || (changed && missing.length) ? (
+                <SectionNote colors={colors} error>
+                  {workError ?? `To save, complete or fix: ${missing.join(', ')}.`}
+                </SectionNote>
+              ) : null}
             </FieldGroup.Section>
           </FieldGroup>
         </Host>

@@ -38,6 +38,7 @@ export function ChatHeaderTitle({
   otherPhone,
   memberCount,
   onPressAvatar,
+  onPress,
 }: {
   controller: ChatRoomController;
   title: string;
@@ -45,6 +46,8 @@ export function ChatHeaderTitle({
   otherPhone: string | null;
   memberCount?: number;
   onPressAvatar?: () => void;
+  /** The whole title, e.g. a group's name opens its member list. */
+  onPress?: () => void;
 }) {
   const isDm = !!otherPhone;
   const [primary, accent] = useCSSVariable(['--color-primary', '--color-accent']) as string[];
@@ -64,12 +67,15 @@ export function ChatHeaderTitle({
           : 'Group chat');
 
   return (
-    <View
-      className="flex-row items-center gap-2.5"
+    <Pressable
+      onPress={onPress}
+      disabled={!onPress}
+      className="flex-row items-center gap-2.5 active:opacity-70"
       accessible
-      accessibilityRole="header"
-      accessibilityLabel={status ? `${title}, ${status}` : title}>
-      <Pressable onPress={onPressAvatar} disabled={!onPressAvatar} hitSlop={6}>
+      accessibilityRole={onPress ? 'button' : 'header'}
+      accessibilityLabel={status ? `${title}, ${status}` : title}
+      accessibilityHint={onPress ? 'Shows everyone in this group' : undefined}>
+      <Pressable onPress={onPressAvatar ?? onPress} disabled={!(onPressAvatar ?? onPress)} hitSlop={6}>
         {isDm ? (
           <Avatar name={title} imageUrl={presence?.imageUrl || imageUrl} size={34} />
         ) : (
@@ -93,6 +99,6 @@ export function ChatHeaderTitle({
           </Text>
         ) : null}
       </View>
-    </View>
+    </Pressable>
   );
 }

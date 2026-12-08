@@ -622,7 +622,8 @@ export class ChatRoomController {
       const reaction = m.reactions?.find((r) => r.phone === phone && r.name);
       if (reaction?.name) return reaction.name;
     }
-    return phone;
+    // Never the number itself: members' numbers are private.
+    return 'Member';
   }
 
   find(key: string) {

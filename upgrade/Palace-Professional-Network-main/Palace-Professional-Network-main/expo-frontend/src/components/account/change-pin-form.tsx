@@ -13,6 +13,7 @@ import { PinInput, type PinInputHandle } from '@/components/ui/pin-input';
 import { ApiError } from '@/lib/api/client';
 import { authApi } from '@/lib/api/endpoints';
 import { changePinSchema, type ChangePinValues } from '@/lib/validation';
+import { useSession } from '@/stores/session';
 
 type FieldName = keyof ChangePinValues;
 
@@ -21,7 +22,8 @@ type FieldName = keyof ChangePinValues;
  * hands focus to the next once it's full. A wrong current PIN is shown on
  * that field, and whatever was typed elsewhere is kept.
  */
-export function ChangePinForm() {
+export function ChangePinForm({ required = false }: { required?: boolean }) {
+  const updateAccount = useSession((s) => s.updateAccount);
   // Separate calls: the React Compiler would memoize hooks inside an object literal.
   const currentRef = useRef<PinInputHandle>(null);
   const newRef = useRef<PinInputHandle>(null);
@@ -40,7 +42,9 @@ export function ChangePinForm() {
     onSuccess: () => {
       void Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
       toast.success('Your PIN has been changed.');
-      router.back();
+      void updateAccount({ mustChangePin: false });
+      if (router.canGoBack()) router.back();
+      else router.replace('/');
     },
     onError: (error) => {
       if (error instanceof ApiError && error.status === 401) {
@@ -105,6 +109,17 @@ export function ChangePinForm() {
       bottomOffset={96}
       className="flex-1 bg-background"
       contentContainerClassName="gap-7 p-4 pb-10">
+      {required ? (
+        <View className="gap-1 rounded-xl border border-primary-soft bg-surface p-4">
+          <Text accessibilityRole="header" className="text-base font-semibold text-foreground">
+            Choose your own PIN
+          </Text>
+          <Text className="text-sm text-muted">
+            You signed in with the default PIN. Set a new PIN to keep your account secure; enter the
+            default PIN as your current PIN.
+          </Text>
+        </View>
+      ) : null}
       {failure ? (
         <View className="rounded-xl border border-danger/30 bg-danger/10 p-3" accessibilityLiveRegion="polite">
           <Text selectable className="text-sm text-danger">

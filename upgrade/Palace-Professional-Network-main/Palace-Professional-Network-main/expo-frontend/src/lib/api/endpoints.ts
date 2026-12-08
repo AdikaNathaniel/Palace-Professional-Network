@@ -2,13 +2,20 @@ import { File } from 'expo-file-system';
 
 import { request } from './client';
 import type {
+  AccountInfo,
   Biodata,
   BiodataInput,
   BiodataOptions,
   ChatAttachment,
   DmRoomPreview,
   LocalFile,
+  MembershipStatus,
   Presence,
+  Registration,
+  JobInput,
+  JobPost,
+  Seeker,
+  SeekerProfile,
   Sticker,
   UnreadCounts,
   UserSession,
@@ -32,12 +39,65 @@ export const authApi = {
   login: (body: { phoneNumber: string; pin: string }) =>
     request<UserSession>('/auth/login', { method: 'POST', body, anonymous: true }),
 
-  register: (body: { phoneNumber: string; pin: string; fullName?: string }) =>
-    request<UserSession>('/auth/register', { method: 'POST', body, anonymous: true }),
+  /**
+   * Sends the request for review with the proof of discipleship classes. No
+   * session comes back: they can sign in once the membership admin approves.
+   */
+  register: (
+    body: { phoneNumber: string; pin: string; fullName: string; zone: string; department: string },
+    proof: LocalFile,
+  ) => {
+    const form = new FormData();
+    for (const [key, value] of Object.entries(body)) form.append(key, value.trim());
+    appendFile(form, 'proof', proof);
+    return request<{ status: 'pending'; message: string }>('/auth/register', {
+      method: 'POST',
+      body: form,
+      anonymous: true,
+    });
+  },
+
+  me: () => request<AccountInfo>('/auth/me'),
 
   /** A wrong current PIN comes back as 401 "Current PIN is incorrect.". */
   changePin: (body: { currentPin: string; newPin: string }) =>
     request<void>('/auth/change-pin', { method: 'POST', body, signOutOnUnauthorized: false }),
+};
+
+/** The Careers tab: job posts and members open to work. */
+export const careersApi = {
+  jobs: () => request<JobPost[]>('/careers/jobs'),
+
+  postJob: (body: JobInput) => request<{ _id: string }>('/careers/jobs', { method: 'POST', body }),
+
+  /** Your own post, or any post for the membership admin. */
+  deleteJob: (id: string) =>
+    request<{ success: boolean }>(`/careers/jobs/${encodeURIComponent(id)}`, { method: 'DELETE' }),
+
+  seekers: () => request<Seeker[]>('/careers/seekers'),
+
+  mySeeker: () => request<SeekerProfile>('/careers/seekers/me'),
+
+  saveSeeker: (body: SeekerProfile) =>
+    request<SeekerProfile>('/careers/seekers/me', { method: 'PUT', body }),
+};
+
+/** Membership review; the server only answers the membership admin. */
+export const adminApi = {
+  registrations: (status: MembershipStatus) =>
+    request<Registration[]>(`/admin/registrations?status=${status}`),
+
+  approve: (phoneNumber: string) =>
+    request<{ status: MembershipStatus; smsSent: boolean }>(
+      `/admin/registrations/${encodeURIComponent(phoneNumber)}/approve`,
+      { method: 'POST' },
+    ),
+
+  reject: (phoneNumber: string, reason?: string) =>
+    request<{ status: MembershipStatus; smsSent: boolean }>(
+      `/admin/registrations/${encodeURIComponent(phoneNumber)}/reject`,
+      { method: 'POST', body: reason ? { reason } : {} },
+    ),
 };
 
 export const biodataApi = {

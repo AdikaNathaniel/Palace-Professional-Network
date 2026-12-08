@@ -175,7 +175,7 @@ export const MessageRow = memo(function MessageRow({
           {isGroup && !isMine ? (
             <View className="w-7">
               {showAvatar ? (
-                <Avatar name={message.senderName || message.senderPhone} imageUrl={avatarUrl} size={28} />
+                <Avatar name={message.senderName || 'Member'} imageUrl={avatarUrl} size={28} />
               ) : null}
             </View>
           ) : null}
@@ -204,7 +204,7 @@ export const MessageRow = memo(function MessageRow({
                   className={`text-[13px] font-semibold ${message.type === 'image' ? 'px-2 pt-1' : ''}`}
                   style={{ color: colorFor(message.senderPhone) }}
                   numberOfLines={1}>
-                  {message.senderName || message.senderPhone}
+                  {message.senderName || 'Member'}
                 </Text>
               ) : null}
               {message.replyTo && !message.deleted ? (
